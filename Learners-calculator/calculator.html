@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Learner's Performance Calculator</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f4f6f9;
+      color: #1e293b;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 540px;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 28px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 0.92rem;
+      color: #64748b;
+      margin-bottom: 22px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 16px;
+      min-width: 0;
+    }
+
+    label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #334155;
+    }
+
+    input {
+      width: 100%;
+      min-width: 0;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .modules-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 520px) {
+      .modules-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .error-box {
+      background-color: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      margin-bottom: 16px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    button {
+      flex: 1;
+      padding: 11px 16px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-primary {
+      background-color: #2563eb;
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background-color: #1d4ed8;
+    }
+
+    .btn-secondary {
+      background-color: #e2e8f0;
+      color: #334155;
+    }
+
+    .btn-secondary:hover {
+      background-color: #cbd5e1;
+    }
+
+    .result-card {
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .result-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .result-header h2 {
+      font-size: 1.15rem;
+    }
+
+    .grade-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 42px;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .grade-a {
+      background-color: #dcfce7;
+      color: #15803d;
+    }
+
+    .grade-b {
+      background-color: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    .grade-c {
+      background-color: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .grade-d {
+      background-color: #fef3c7;
+      color: #b45309;
+    }
+
+    .grade-f {
+      background-color: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .summary-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .summary-item {
+      background-color: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px;
+    }
+
+    .summary-item dt {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #64748b;
+      margin-bottom: 4px;
+    }
+
+    .summary-item dd {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <h1>Learner's Performance Calculator</h1>
+    <p class="subtitle">Enter a learner's name and marks for three modules (0–100 each).</p>
+
+    <form id="calculator-form" novalidate>
+      <div class="field">
+        <label for="learner-name">Learner's Name</label>
+        <input
+          type="text"
+          id="learner-name"
+          name="learnerName"
+          placeholder="e.g., Aarav Sharma"
+          required
+        />
+      </div>
+
+      <div class="modules-grid">
+        <div class="field">
+          <label for="module-1">Module 1 Marks</label>
+          <input
+            type="number"
+            id="module-1"
+            name="module1"
+            min="0"
+            max="100"
+            step="any"
+            placeholder="0 - 100"
+            required
+          />
+        </div>
+
+        <div class="field">
+          <label for="module-2">Module 2 Marks</label>
+          <input
+            type="number"
+            id="module-2"
+            name="module2"
+            min="0"
+            max="100"
+            step="any"
+            placeholder="0 - 100"
+            required
+          />
+        </div>
+
+        <div class="field">
+          <label for="module-3">Module 3 Marks</label>
+          <input
+            type="number"
+            id="module-3"
+            name="module3"
+            min="0"
+            max="100"
+            step="any"
+            placeholder="0 - 100"
+            required
+          />
+        </div>
+      </div>
+
+      <div id="error-box" class="error-box hidden" role="alert"></div>
+
+      <div class="actions">
+        <button type="submit" id="calculate-btn" class="btn-primary">Calculate</button>
+        <button type="reset" id="reset-btn" class="btn-secondary">Reset</button>
+      </div>
+    </form>
+
+    <section id="result-card" class="result-card hidden" aria-live="polite">
+      <div class="result-header">
+        <h2>Results Summary</h2>
+        <span id="grade-badge" class="grade-badge">A</span>
+      </div>
+
+      <dl class="summary-list">
+        <div class="summary-item">
+          <dt>Learner Name</dt>
+          <dd id="out-name">-</dd>
+        </div>
+        <div class="summary-item">
+          <dt>Total Marks</dt>
+          <dd id="out-total">0 / 300</dd>
+        </div>
+        <div class="summary-item">
+          <dt>Average Score</dt>
+          <dd id="out-average">0%</dd>
+        </div>
+        <div class="summary-item">
+          <dt>Grade</dt>
+          <dd id="out-grade">-</dd>
+        </div>
+      </dl>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById("calculator-form");
+    const nameInput = document.getElementById("learner-name");
+    const moduleInputs = [
+      document.getElementById("module-1"),
+      document.getElementById("module-2"),
+      document.getElementById("module-3"),
+    ];
+
+    const errorBox = document.getElementById("error-box");
+    const resultCard = document.getElementById("result-card");
+
+    const outName = document.getElementById("out-name");
+    const outTotal = document.getElementById("out-total");
+    const outAverage = document.getElementById("out-average");
+    const outGrade = document.getElementById("out-grade");
+    const gradeBadge = document.getElementById("grade-badge");
+
+    function showError(message) {
+      errorBox.textContent = message;
+      errorBox.classList.remove("hidden");
+      resultCard.classList.add("hidden");
+    }
+
+    function clearError() {
+      errorBox.textContent = "";
+      errorBox.classList.add("hidden");
+    }
+
+    function getGrade(average) {
+      if (average >= 80) return "A";
+      if (average >= 70) return "B";
+      if (average >= 60) return "C";
+      if (average >= 50) return "D";
+      return "F";
+    }
+
+    function formatNumber(num) {
+      return Number.isInteger(num) ? String(num) : num.toFixed(2);
+    }
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      clearError();
+
+      const learnerName = nameInput.value.trim();
+      if (!learnerName) {
+        showError("Please enter the learner's name.");
+        nameInput.focus();
+        return;
+      }
+
+      const scores = [];
+      for (let i = 0; i < moduleInputs.length; i++) {
+        const rawValue = moduleInputs[i].value.trim();
+        if (rawValue === "") {
+          showError(`Please enter marks for Module ${i + 1}.`);
+          moduleInputs[i].focus();
+          return;
+        }
+
+        const score = Number(rawValue);
+        if (Number.isNaN(score) || score < 0 || score > 100) {
+          showError(`Module ${i + 1} marks must be a number between 0 and 100.`);
+          moduleInputs[i].focus();
+          return;
+        }
+
+        scores.push(score);
+      }
+
+      const total = scores.reduce((sum, val) => sum + val, 0);
+      const average = total / scores.length;
+      const grade = getGrade(average);
+
+      outName.textContent = learnerName;
+      outTotal.textContent = `${formatNumber(total)} / 300`;
+      outAverage.textContent = `${formatNumber(average)}%`;
+      outGrade.textContent = grade;
+
+      gradeBadge.textContent = grade;
+      gradeBadge.className = `grade-badge grade-${grade.toLowerCase()}`;
+
+      resultCard.classList.remove("hidden");
+    });
+
+    form.addEventListener("reset", function () {
+      clearError();
+      resultCard.classList.add("hidden");
+    });
+  </script>
+</body>
+</html>

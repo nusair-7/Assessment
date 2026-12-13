@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VerveAI.co — Employee Directory</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f4f6f9;
+      color: #1e293b;
+      min-height: 100vh;
+      padding: 32px 20px;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 28px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 22px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .header h1 {
+      font-size: 1.5rem;
+      color: #0f172a;
+    }
+
+    .header p {
+      font-size: 0.9rem;
+      color: #64748b;
+      margin-top: 4px;
+    }
+
+    .count-badge {
+      background-color: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    @media (max-width: 600px) {
+      .controls {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #475569;
+      margin-bottom: 6px;
+    }
+
+    input,
+    select {
+      width: 100%;
+      min-width: 0;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background-color: #ffffff;
+      color: #1e293b;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .employee-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    .employee-card {
+      background-color: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .employee-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    .employee-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background-color: #2563eb;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .employee-name {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .employee-position {
+      font-size: 0.9rem;
+      color: #475569;
+    }
+
+    .dept-tag {
+      align-self: flex-start;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background-color: #e2e8f0;
+      color: #334155;
+      margin-top: 2px;
+    }
+
+    .dept-engineering {
+      background-color: #dbeafe;
+      color: #1e40af;
+    }
+
+    .dept-marketing {
+      background-color: #fef3c7;
+      color: #92400e;
+    }
+
+    .dept-human-resources {
+      background-color: #dcfce7;
+      color: #166534;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      background-color: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 10px;
+      color: #64748b;
+      font-size: 0.95rem;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <div>
+        <h1>VerveAI.co Employee Directory</h1>
+        <p>Browse team members, filter by department, or search by name.</p>
+      </div>
+      <div id="employee-count" class="count-badge" aria-live="polite">
+        Showing 4 of 4 employees
+      </div>
+    </header>
+
+    <section class="controls" aria-label="Search and filter employees">
+      <div class="control-group">
+        <label for="search-input">Search by Name</label>
+        <input
+          type="text"
+          id="search-input"
+          placeholder="Type an employee name (e.g., John)..."
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="control-group">
+        <label for="department-filter">Filter by Department</label>
+        <select id="department-filter">
+          <option value="All">All Departments</option>
+        </select>
+      </div>
+    </section>
+
+    <section id="employee-list" class="employee-grid" aria-live="polite"></section>
+
+    <div id="no-results" class="empty-state hidden" role="status">
+      No employees match your current search or department filter.
+    </div>
+  </main>
+
+  <script>
+    const employees = [
+      {
+        name: "John",
+        department: "Engineering",
+        position: "Frontend Developer"
+      },
+      {
+        name: "Sarah",
+        department: "Marketing",
+        position: "Marketing Officer"
+      },
+      {
+        name: "David",
+        department: "Engineering",
+        position: "Backend Developer"
+      },
+      {
+        name: "Mary",
+        department: "Human Resources",
+        position: "HR Assistant"
+      }
+    ];
+
+    const searchInput = document.getElementById("search-input");
+    const departmentFilter = document.getElementById("department-filter");
+    const employeeList = document.getElementById("employee-list");
+    const employeeCount = document.getElementById("employee-count");
+    const noResults = document.getElementById("no-results");
+
+    function populateDepartments() {
+      const departments = [...new Set(employees.map((emp) => emp.department))];
+      departments.forEach((dept) => {
+        const option = document.createElement("option");
+        option.value = dept;
+        option.textContent = dept;
+        departmentFilter.appendChild(option);
+      });
+    }
+
+    function getDepartmentClass(department) {
+      return "dept-" + department.toLowerCase().replace(/\s+/g, "-");
+    }
+
+    function renderEmployees(list) {
+      employeeList.innerHTML = "";
+
+      const total = employees.length;
+      const shown = list.length;
+      employeeCount.textContent =
+        shown === total
+          ? `Total Employees: ${total}`
+          : `Showing ${shown} of ${total} employees`;
+
+      if (shown === 0) {
+        employeeList.classList.add("hidden");
+        noResults.classList.remove("hidden");
+        return;
+      }
+
+      employeeList.classList.remove("hidden");
+      noResults.classList.add("hidden");
+
+      list.forEach((emp) => {
+        const card = document.createElement("article");
+        card.className = "employee-card";
+
+        const initial = emp.name.charAt(0).toUpperCase();
+        const deptClass = getDepartmentClass(emp.department);
+
+        card.innerHTML = `
+          <div class="employee-top">
+            <div class="avatar" aria-hidden="true">${initial}</div>
+            <div>
+              <h2 class="employee-name">${emp.name}</h2>
+              <p class="employee-position">${emp.position}</p>
+            </div>
+          </div>
+          <span class="dept-tag ${deptClass}">${emp.department}</span>
+        `;
+
+        employeeList.appendChild(card);
+      });
+    }
+
+    function filterEmployees() {
+      const query = searchInput.value.trim().toLowerCase();
+      const selectedDept = departmentFilter.value;
+
+      const filtered = employees.filter((emp) => {
+        const matchesName = emp.name.toLowerCase().includes(query);
+        const matchesDept =
+          selectedDept === "All" || emp.department === selectedDept;
+        return matchesName && matchesDept;
+      });
+
+      renderEmployees(filtered);
+    }
+
+    searchInput.addEventListener("input", filterEmployees);
+    departmentFilter.addEventListener("change", filterEmployees);
+
+    populateDepartments();
+    renderEmployees(employees);
+  </script>
+</body>
+</html>
